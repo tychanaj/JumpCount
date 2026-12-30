@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rope Jump & Calorie Deficit Tracker</title>
+  <title>Rope Jump Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,8 +47,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Rope Jump &amp; Calorie Deficit Tracker</h1>
-          <p class="text-xs text-slate-400">Performance analytics, upcoming workouts, diet tracking &amp; Google Sheets sync</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Rope Jump Tracker</h1>
+          <p class="text-xs text-slate-400">Performance analytics, upcoming workouts &amp; Google Sheets sync</p>
         </div>
       </div>
 
@@ -75,12 +75,11 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Tabs (3 Clean Tabs) -->
     <nav class="flex flex-wrap gap-2 bg-slate-900/60 border border-slate-800/80 p-1.5 rounded-2xl">
-      <button data-tab="overview" class="tab-btn tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Overview</button>
-      <button data-tab="log" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Log Workout</button>
-      <button data-tab="diet" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Diet &amp; Calorie Deficit</button>
-      <button data-tab="history" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">History Table</button>
+      <button data-tab="overview" class="tab-btn tab-active flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Overview</button>
+      <button data-tab="log" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Log Workout</button>
+      <button data-tab="history" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">History Table</button>
     </nav>
 
     <!-- ===================== TAB 1: OVERVIEW ===================== -->
@@ -90,7 +89,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Sessions</p>
           <p id="kpi-sessions" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">57</p>
-          <p id="kpi-date-range" class="text-[11px] text-slate-500 mt-1">Sep 21 – Dec 29</p>
+          <p id="kpi-date-range" class="text-[11px] text-slate-500 mt-1">2026-09-21 → 2026-12-29</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Jumps</p>
@@ -127,7 +126,7 @@
               <p class="text-xs text-slate-400">Jumps/Min (line) vs. Total Jumps per session (bars)</p>
             </div>
           </div>
-          <div class="relative h-72 w-full">
+          <div class="relative h-80 w-full">
             <canvas id="chart-progression"></canvas>
           </div>
         </div>
@@ -138,23 +137,9 @@
             <h2 class="text-sm font-bold text-white">Monthly Summary</h2>
             <p class="text-xs text-slate-400">Average JPM &amp; Session count by month</p>
           </div>
-          <div class="relative h-72 w-full">
+          <div class="relative h-80 w-full">
             <canvas id="chart-monthly"></canvas>
           </div>
-        </div>
-      </div>
-
-      <!-- Calorie Deficit vs Target Chart -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-sm font-bold text-white">Daily Calorie Balance vs. Deficit Target</h2>
-            <p class="text-xs text-slate-400">Net balance = Intake − (Base TDEE + Rope Jump Burn). Negative means calorie deficit.</p>
-          </div>
-          <span id="overview-deficit-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Target: -500 kcal/day</span>
-        </div>
-        <div class="relative h-64 w-full">
-          <canvas id="chart-deficit"></canvas>
         </div>
       </div>
     </section>
@@ -229,137 +214,7 @@
       </div>
     </section>
 
-    <!-- ===================== TAB 3: DIET & CALORIE DEFICIT ===================== -->
-    <section id="tab-diet" class="tab-panel hidden space-y-6">
-      <!-- Profile & Fat Loss Projection -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-bold text-white">Metabolic Profile &amp; Deficit Target</h2>
-              <p class="text-xs text-slate-400">Used to calculate daily net balance against rope-jump burn.</p>
-            </div>
-            <button id="btn-save-profile" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">Save Profile</button>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Base TDEE (kcal)</label>
-              <input type="number" id="prof-tdee" step="10" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Deficit Target (kcal)</label>
-              <input type="number" id="prof-target" step="50" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Current Weight (kg)</label>
-              <input type="number" id="prof-weight" step="0.1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Goal Weight (kg)</label>
-              <input type="number" id="prof-goal" step="0.1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Projection Card -->
-        <div class="bg-gradient-to-br from-slate-900 to-indigo-950/50 border border-indigo-500/30 rounded-2xl p-5 flex flex-col justify-between">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Fat-Loss Projection</p>
-            <p class="text-xs text-slate-400 mt-0.5">Based on ~7,700 kcal deficit = 1 kg body fat</p>
-          </div>
-          <div class="my-3 grid grid-cols-2 gap-3">
-            <div>
-              <p class="text-[11px] text-slate-400">Logged Net Total</p>
-              <p id="diet-total-net" class="text-xl font-extrabold text-emerald-400">0 kcal</p>
-            </div>
-            <div>
-              <p class="text-[11px] text-slate-400">Est. Fat Change</p>
-              <p id="diet-est-fat" class="text-xl font-extrabold text-white">0.00 kg</p>
-            </div>
-          </div>
-          <p id="diet-eta-text" class="text-xs text-indigo-200/90 border-t border-slate-800/80 pt-2.5">Log daily meals to track your pace to goal weight.</p>
-        </div>
-      </div>
-
-      <!-- Log Meal Form -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <h2 class="text-sm font-bold text-white">Log Daily Meal</h2>
-        <form id="meal-form" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 items-end">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
-            <input type="date" id="m-date" required value="2026-12-30" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div class="col-span-2 sm:col-span-2 lg:col-span-1">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Meal / Food</label>
-            <input type="text" id="m-name" required placeholder="Chicken Rice Bowl" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Kcal</label>
-            <input type="number" id="m-kcal" required min="0" step="1" placeholder="620" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Protein (g)</label>
-            <input type="number" id="m-protein" min="0" step="0.1" placeholder="45" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Carbs (g)</label>
-            <input type="number" id="m-carbs" min="0" step="0.1" placeholder="65" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Fat (g) / Water (L)</label>
-            <div class="grid grid-cols-2 gap-1.5">
-              <input type="number" id="m-fat" min="0" step="0.1" placeholder="F(g)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-              <input type="number" id="m-water" min="0" step="0.1" placeholder="L" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-          <button type="submit" class="col-span-2 sm:col-span-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">Add Meal</button>
-        </form>
-      </div>
-
-      <!-- Daily Balance Summary Table -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h2 class="text-sm font-bold text-white">Daily Calorie Balance Summary</h2>
-        <div class="overflow-x-auto scrollbar-thin">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
-                <th class="py-2.5 pr-3">Date</th>
-                <th class="py-2.5 px-3 text-right">Intake</th>
-                <th class="py-2.5 px-3 text-right">Base TDEE</th>
-                <th class="py-2.5 px-3 text-right">Rope Burn</th>
-                <th class="py-2.5 px-3 text-right">Net Balance</th>
-                <th class="py-2.5 px-3 text-right">P / C / F (g)</th>
-                <th class="py-2.5 px-3 text-right">Water (L)</th>
-                <th class="py-2.5 pl-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="daily-balance-tbody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Individual Meal Entries Table -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h2 class="text-sm font-bold text-white">Logged Meal Entries</h2>
-        <div class="overflow-x-auto scrollbar-thin">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
-                <th class="py-2.5 pr-3">Date</th>
-                <th class="py-2.5 px-3">Meal</th>
-                <th class="py-2.5 px-3 text-right">Kcal</th>
-                <th class="py-2.5 px-3 text-right">P / C / F</th>
-                <th class="py-2.5 px-3 text-right">Water</th>
-                <th class="py-2.5 pl-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="meals-tbody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 4: HISTORY TABLE ===================== -->
+    <!-- ===================== TAB 3: HISTORY TABLE ===================== -->
     <section id="tab-history" class="tab-panel hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -426,7 +281,7 @@
           </div>
           <div>
             <h3 class="text-lg font-bold text-white">Google Sheets Cloud Sync</h3>
-            <p class="text-xs text-slate-400">Sync workouts, meals &amp; profile across devices via your Apps Script Web App URL.</p>
+            <p class="text-xs text-slate-400">Sync your rope-jump workouts across devices via your Apps Script Web App URL.</p>
           </div>
         </div>
         <button id="btn-close-cloud-sync" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
@@ -469,21 +324,65 @@
         <button id="btn-cloud-push" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition">Push All to Sheet</button>
       </div>
 
-      <!-- Built-in Copyable Apps Script Snippet -->
+      <!-- Built-in Copyable Simplified Apps Script Snippet (Workouts Only) -->
       <div class="border border-slate-800 rounded-xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950/90 border-b border-slate-800">
-          <span class="text-xs font-semibold text-slate-300">Apps Script Backend (<code class="text-indigo-300">Code.gs</code>)</span>
+          <span class="text-xs font-semibold text-slate-300">Simplified Apps Script Backend (<code class="text-indigo-300">Code.gs</code> — Workouts Only)</span>
           <button id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition">Copy Script</button>
         </div>
         <pre id="gas-snippet-box" class="p-3 bg-slate-950 text-[11px] text-slate-300 font-mono overflow-x-auto max-h-44 leading-relaxed">// Setup: Google Sheet -> Extensions -> Apps Script -> Paste Code.gs
 // Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)
-const SHEET_WORKOUTS='Workouts',SHEET_MEALS='Meals',SHEET_PROFILE='Profile';
-const W_H=['id','date','jumps','mins','jpm','kcal','anomaly','trips','rest','hr','rpe','notes'];
-const M_H=['id','date','meal','kcal','protein','carbs','fat','water'];
-function gs(ss,n,h){let s=ss.getSheetByName(n);if(!s){s=ss.insertSheet(n);s.appendRow(h);s.setFrozenRows(1);}return s;}
-function toObj(s,h){const l=s.getLastRow();if(l&lt;=1)return[];return s.getRange(2,1,l-1,h.length).getValues().map(r=>{const o={};h.forEach((k,i)=>{let v=r[i];if(v instanceof Date)v=Utilities.formatDate(v,Session.getScriptTimeZone(),'yyyy-MM-dd');o[k]=v===''?null:v;});return o;});}
-function doGet(){const ss=SpreadsheetApp.getActiveSpreadsheet();const p={};toObj(gs(ss,SHEET_PROFILE,['key','value']),['key','value']).forEach(r=>{if(r.key!=null)p[r.key]=isNaN(Number(r.value))?r.value:Number(r.value);});return ContentService.createTextOutput(JSON.stringify({status:'ok',workouts:toObj(gs(ss,SHEET_WORKOUTS,W_H),W_H),meals:toObj(gs(ss,SHEET_MEALS,M_H),M_H),profile:p,timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}
-function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAll'||d.action==='syncAll'){const ss=SpreadsheetApp.getActiveSpreadsheet();const ws=gs(ss,SHEET_WORKOUTS,W_H);ws.clearContents();ws.appendRow(W_H);if(d.workouts&amp;&amp;d.workouts.length)ws.getRange(2,1,d.workouts.length,W_H.length).setValues(d.workouts.map(w=>W_H.map(k=>w[k]??'')));const ms=gs(ss,SHEET_MEALS,M_H);ms.clearContents();ms.appendRow(M_H);if(d.meals&amp;&amp;d.meals.length)ms.getRange(2,1,d.meals.length,M_H.length).setValues(d.meals.map(m=>M_H.map(k=>m[k]??'')));const ps=gs(ss,SHEET_PROFILE,['key','value']);ps.clearContents();ps.appendRow(['key','value']);const pr=Object.keys(d.profile||{}).map(k=>[k,d.profile[k]]);if(pr.length)ps.getRange(2,1,pr.length,2).setValues(pr);return ContentService.createTextOutput(JSON.stringify({status:'ok',timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}}</pre>
+const SHEET_WORKOUTS = 'Workouts';
+const W_H = ['id','date','jumps','mins','jpm','kcal','anomaly','trips','rest','hr','rpe','notes'];
+
+function gs(ss, name, headers) {
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(headers); s.setFrozenRows(1); }
+  return s;
+}
+
+function toObj(s, headers) {
+  const l = s.getLastRow();
+  if (l <= 1) return [];
+  return s.getRange(2, 1, l - 1, headers.length).getValues().map(r => {
+    const o = {};
+    headers.forEach((k, i) => {
+      let v = r[i];
+      if (v instanceof Date) v = Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      o[k] = v === '' ? null : v;
+    });
+    return o;
+  });
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const workouts = toObj(gs(ss, SHEET_WORKOUTS, W_H), W_H);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', workouts, timestamp: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents || '{}');
+  if (d.action === 'pushAll' || d.action === 'syncAll') {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ws = gs(ss, SHEET_WORKOUTS, W_H);
+    ws.clearContents();
+    ws.appendRow(W_H);
+    if (Array.isArray(d.workouts) && d.workouts.length) {
+      ws.getRange(2, 1, d.workouts.length, W_H.length).setValues(
+        d.workouts.map(w => W_H.map(k => (w[k] !== null && w[k] !== undefined ? w[k] : '')))
+      );
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok', count: (d.workouts || []).length, timestamp: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'error', message: 'Unknown action' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
       </div>
     </div>
   </div>
@@ -552,22 +451,8 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       { id: 'w-57', date: '2026-12-29', jumps: 1800, mins: 23.37, jpm: 77.02, kcal: 264, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' }
     ];
 
-    const DEFAULT_MEALS = [
-      { id: 'm-01', date: '2026-12-25', meal: 'Oatmeal & Whey Breakfast', kcal: 420, protein: 34, carbs: 52, fat: 8, water: 0.6 },
-      { id: 'm-02', date: '2026-12-25', meal: 'Christmas Roast Chicken & Veg', kcal: 780, protein: 58, carbs: 55, fat: 28, water: 1.0 },
-      { id: 'm-03', date: '2026-12-25', meal: 'Salmon & Sweet Potato Dinner', kcal: 610, protein: 42, carbs: 48, fat: 22, water: 0.8 },
-      { id: 'm-04', date: '2026-12-28', meal: 'Eggs & Sourdough Toast', kcal: 430, protein: 24, carbs: 38, fat: 18, water: 0.5 },
-      { id: 'm-05', date: '2026-12-28', meal: 'Grilled Chicken Rice Bowl', kcal: 680, protein: 50, carbs: 72, fat: 16, water: 1.0 },
-      { id: 'm-06', date: '2026-12-28', meal: 'Beef Stir-Fry & Brown Rice', kcal: 690, protein: 44, carbs: 64, fat: 24, water: 0.8 },
-      { id: 'm-07', date: '2026-12-29', meal: 'Greek Yogurt & Berries', kcal: 320, protein: 28, carbs: 36, fat: 5, water: 0.6 },
-      { id: 'm-08', date: '2026-12-29', meal: 'Tuna Poke Bowl', kcal: 690, protein: 46, carbs: 74, fat: 18, water: 1.0 },
-      { id: 'm-09', date: '2026-12-29', meal: 'Steamed Fish & Broccoli Rice', kcal: 710, protein: 52, carbs: 62, fat: 20, water: 0.9 }
-    ];
-
     const STORAGE_KEYS = {
       workouts: 'rj_tracker_workouts_v1',
-      diet: 'rj_tracker_diet_v1',
-      profile: 'rj_tracker_profile_v1',
       excludeAnomaly: 'rj_tracker_exclude_anomaly_v1',
       cloudUrl: 'rj_tracker_cloud_url_v1',
       autoSync: 'rj_tracker_auto_sync_v1',
@@ -576,8 +461,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
 
     // App State
     let workouts = [];
-    let dietLogs = [];
-    let profile = { tdee: 2100, targetDeficit: -500, currentWeight: 75.0, goalWeight: 70.0 };
     let excludeAnomaly = true;
     let cloudUrl = '';
     let autoSync = true;
@@ -586,7 +469,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
     // Chart instances
     let chartProgression = null;
     let chartMonthly = null;
-    let chartDeficit = null;
 
     // =========================================================================
     // UTILITIES: Toast & Custom Confirm Modal
@@ -643,16 +525,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       } catch { workouts = structuredClone(DEFAULT_WORKOUTS); }
 
       try {
-        const d = localStorage.getItem(STORAGE_KEYS.diet);
-        dietLogs = d ? JSON.parse(d) : structuredClone(DEFAULT_MEALS);
-      } catch { dietLogs = structuredClone(DEFAULT_MEALS); }
-
-      try {
-        const p = localStorage.getItem(STORAGE_KEYS.profile);
-        if (p) profile = { ...profile, ...JSON.parse(p) };
-      } catch {}
-
-      try {
         const ex = localStorage.getItem(STORAGE_KEYS.excludeAnomaly);
         if (ex !== null) excludeAnomaly = JSON.parse(ex);
       } catch {}
@@ -665,10 +537,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       lastSynced = localStorage.getItem(STORAGE_KEYS.lastSynced) || '';
 
       document.getElementById('toggle-exclude-anomaly').checked = excludeAnomaly;
-      document.getElementById('prof-tdee').value = profile.tdee;
-      document.getElementById('prof-target').value = profile.targetDeficit;
-      document.getElementById('prof-weight').value = profile.currentWeight;
-      document.getElementById('prof-goal').value = profile.goalWeight;
       document.getElementById('cloud-url-input').value = cloudUrl;
       document.getElementById('cloud-autosync-toggle').checked = autoSync;
       updateSyncStatusUI(cloudUrl ? 'synced' : 'local', lastSynced ? undefined : (cloudUrl ? 'URL Saved' : 'Local Only'));
@@ -676,8 +544,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
 
     function saveState() {
       localStorage.setItem(STORAGE_KEYS.workouts, JSON.stringify(workouts));
-      localStorage.setItem(STORAGE_KEYS.diet, JSON.stringify(dietLogs));
-      localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
       localStorage.setItem(STORAGE_KEYS.excludeAnomaly, JSON.stringify(excludeAnomaly));
       localStorage.setItem(STORAGE_KEYS.cloudUrl, cloudUrl);
       localStorage.setItem(STORAGE_KEYS.autoSync, JSON.stringify(autoSync));
@@ -685,7 +551,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
     }
 
     // =========================================================================
-    // GOOGLE SHEETS CLOUD SYNC
+    // GOOGLE SHEETS CLOUD SYNC (WORKOUTS ONLY)
     // =========================================================================
     function updateSyncStatusUI(state, customLabel) {
       const pill = document.getElementById('sync-status-pill');
@@ -721,9 +587,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'pushAll',
-            workouts,
-            meals: dietLogs,
-            profile
+            workouts
           })
         });
         const data = await res.json();
@@ -731,7 +595,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
           lastSynced = data.timestamp || new Date().toISOString();
           localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
           updateSyncStatusUI('synced');
-          if (!silent) showToast('All data pushed to Google Sheet!');
+          if (!silent) showToast('All workouts pushed to Google Sheet!');
           return true;
         }
         throw new Error(data.message || 'Unexpected response');
@@ -766,30 +630,12 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
             anomaly: w.anomaly === true || w.anomaly === 'TRUE' || w.anomaly === 'true'
           }));
         }
-        if (Array.isArray(data.meals)) {
-          dietLogs = data.meals.map((m, i) => ({
-            ...m,
-            id: m.id || `cloud-m-${i + 1}`,
-            kcal: Number(m.kcal) || 0,
-            protein: Number(m.protein) || 0,
-            carbs: Number(m.carbs) || 0,
-            fat: Number(m.fat) || 0,
-            water: Number(m.water) || 0
-          }));
-        }
-        if (data.profile && Object.keys(data.profile).length > 0) {
-          profile = { ...profile, ...data.profile };
-          document.getElementById('prof-tdee').value = profile.tdee;
-          document.getElementById('prof-target').value = profile.targetDeficit;
-          document.getElementById('prof-weight').value = profile.currentWeight;
-          document.getElementById('prof-goal').value = profile.goalWeight;
-        }
 
         lastSynced = data.timestamp || new Date().toISOString();
         localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
         updateSyncStatusUI('synced');
         refreshAll(false);
-        showToast('Pulled latest data from Google Sheet!');
+        showToast('Pulled latest workouts from Google Sheet!');
       } catch (err) {
         updateSyncStatusUI('error');
         showToast(`Pull failed: ${err.message}`, 'error');
@@ -808,7 +654,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
         const data = await res.json();
         if (data.status === 'ok') {
           updateSyncStatusUI('synced');
-          showToast(`Connected! Sheet has ${data.workouts?.length ?? 0} workouts & ${data.meals?.length ?? 0} meals.`);
+          showToast(`Connected! Sheet has ${data.workouts?.length ?? 0} workouts.`);
         } else {
           throw new Error(data.message || 'Check script deployment');
         }
@@ -848,7 +694,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       document.getElementById('kpi-kcal').textContent = totalKcal.toLocaleString();
       document.getElementById('kpi-avg-kcal').textContent = `Avg ${Math.round(avgKcal)} kcal / session`;
       document.getElementById('kpi-anomaly-note').textContent = excludeAnomaly ? 'excl. 165*' : 'incl. 165*';
-      document.getElementById('overview-deficit-badge').textContent = `Target: ${profile.targetDeficit} kcal/day`;
     }
 
     // =========================================================================
@@ -936,125 +781,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
           }
         }
       });
-
-      // 3. Deficit Chart
-      const dailyRows = getDailyBalanceRows();
-      const dLabels = dailyRows.map(r => r.date.slice(5));
-      const dNets = dailyRows.map(r => r.net);
-      const dTargets = dailyRows.map(() => profile.targetDeficit);
-
-      const ctxD = document.getElementById('chart-deficit').getContext('2d');
-      if (chartDeficit) chartDeficit.destroy();
-      chartDeficit = new Chart(ctxD, {
-        data: {
-          labels: dLabels,
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Net Balance (kcal)',
-              data: dNets,
-              backgroundColor: dNets.map(v => v <= profile.targetDeficit ? 'rgba(52, 211, 153, 0.75)' : v < 0 ? 'rgba(251, 191, 36, 0.75)' : 'rgba(244, 63, 94, 0.75)'),
-              borderRadius: 6
-            },
-            {
-              type: 'line',
-              label: 'Target Deficit',
-              data: dTargets,
-              borderColor: '#818cf8',
-              borderDash: [6, 4],
-              borderWidth: 2,
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
-          scales: {
-            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
-            y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
-          }
-        }
-      });
-    }
-
-    // =========================================================================
-    // RENDER: DIET & DAILY BALANCE
-    // =========================================================================
-    function getDailyBalanceRows() {
-      const dates = Array.from(new Set(dietLogs.map(m => m.date))).sort();
-      return dates.map(date => {
-        const meals = dietLogs.filter(m => m.date === date);
-        const intake = meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
-        const protein = meals.reduce((s, m) => s + Number(m.protein || 0), 0);
-        const carbs = meals.reduce((s, m) => s + Number(m.carbs || 0), 0);
-        const fat = meals.reduce((s, m) => s + Number(m.fat || 0), 0);
-        const water = meals.reduce((s, m) => s + Number(m.water || 0), 0);
-        const dayWorkouts = workouts.filter(w => w.date === date && (!excludeAnomaly || !w.anomaly));
-        const burn = dayWorkouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
-        const net = intake - (Number(profile.tdee) + burn);
-        return { date, intake, tdee: Number(profile.tdee), burn, net, protein, carbs, fat, water };
-      });
-    }
-
-    function renderDietTables() {
-      const dailyRows = getDailyBalanceRows();
-      const totalNet = dailyRows.reduce((s, r) => s + r.net, 0);
-      const estFatKg = totalNet / 7700;
-
-      document.getElementById('diet-total-net').textContent = `${totalNet >= 0 ? '+' : ''}${Math.round(totalNet).toLocaleString()} kcal`;
-      document.getElementById('diet-total-net').className = `text-xl font-extrabold ${totalNet <= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('diet-est-fat').textContent = `${estFatKg >= 0 ? '+' : ''}${estFatKg.toFixed(2)} kg`;
-
-      const toLose = Math.max(0, Number(profile.currentWeight) - Number(profile.goalWeight));
-      const avgDailyDeficit = dailyRows.length ? totalNet / dailyRows.length : profile.targetDeficit;
-      if (toLose > 0 && avgDailyDeficit < 0) {
-        const days = Math.ceil((toLose * 7700) / Math.abs(avgDailyDeficit));
-        document.getElementById('diet-eta-text').textContent = `At ${Math.round(avgDailyDeficit)} kcal/day avg deficit, goal (${profile.goalWeight} kg) takes ~${days} days.`;
-      } else {
-        document.getElementById('diet-eta-text').textContent = toLose === 0 ? 'Goal weight reached! Maintain or set a new target.' : 'Create a daily calorie deficit to project ETA.';
-      }
-
-      // Daily balance rows
-      const balTbody = document.getElementById('daily-balance-tbody');
-      balTbody.innerHTML = dailyRows.length === 0
-        ? `<tr><td colspan="8" class="py-6 text-center text-slate-500">No diet logs yet. Add a meal above.</td></tr>`
-        : [...dailyRows].reverse().map(r => {
-            const onTarget = r.net <= profile.targetDeficit;
-            const statusCls = onTarget
-              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-              : r.net < 0 ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-            const statusLabel = onTarget ? 'On Target' : r.net < 0 ? 'Mild Deficit' : 'Surplus';
-            return `
-              <tr class="hover:bg-slate-800/40 transition">
-                <td class="py-2.5 pr-3 font-mono text-slate-200">${r.date}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-white">${Math.round(r.intake).toLocaleString()}</td>
-                <td class="py-2.5 px-3 text-right text-slate-400">${r.tdee.toLocaleString()}</td>
-                <td class="py-2.5 px-3 text-right text-amber-300">-${r.burn.toLocaleString()}</td>
-                <td class="py-2.5 px-3 text-right font-bold ${r.net <= 0 ? 'text-emerald-400' : 'text-rose-400'}">${r.net >= 0 ? '+' : ''}${Math.round(r.net).toLocaleString()}</td>
-                <td class="py-2.5 px-3 text-right text-slate-300">${Math.round(r.protein)} / ${Math.round(r.carbs)} / ${Math.round(r.fat)}</td>
-                <td class="py-2.5 px-3 text-right text-sky-300">${r.water.toFixed(1)}</td>
-                <td class="py-2.5 pl-3 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${statusLabel}</span></td>
-              </tr>`;
-          }).join('');
-
-      // Individual meal rows
-      const mTbody = document.getElementById('meals-tbody');
-      const sortedMeals = [...dietLogs].sort((a, b) => b.date.localeCompare(a.date));
-      mTbody.innerHTML = sortedMeals.length === 0
-        ? `<tr><td colspan="6" class="py-6 text-center text-slate-500">No meals logged.</td></tr>`
-        : sortedMeals.map(m => `
-            <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-2.5 pr-3 font-mono text-slate-300">${m.date}</td>
-              <td class="py-2.5 px-3 font-medium text-white">${m.meal}</td>
-              <td class="py-2.5 px-3 text-right font-semibold text-amber-300">${Number(m.kcal).toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right text-slate-300">${m.protein || 0} / ${m.carbs || 0} / ${m.fat || 0}g</td>
-              <td class="py-2.5 px-3 text-right text-sky-300">${Number(m.water || 0).toFixed(1)}L</td>
-              <td class="py-2.5 pl-3 text-right">
-                <button onclick="deleteMeal('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-[11px] font-semibold transition">Delete</button>
-              </td>
-            </tr>`).join('');
     }
 
     // =========================================================================
@@ -1121,14 +847,13 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       renderKPIs();
       renderCharts();
       renderHistoryTable();
-      renderDietTables();
       if (triggerCloud && cloudUrl && autoSync) {
         pushAllToSheet(true);
       }
     }
 
     // =========================================================================
-    // ACTIONS: WORKOUTS & MEALS
+    // ACTIONS: WORKOUTS
     // =========================================================================
     function updateAutoJPM() {
       const jumps = Number(document.getElementById('w-jumps').value) || 0;
@@ -1217,45 +942,6 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
       });
     };
 
-    document.getElementById('meal-form').addEventListener('submit', e => {
-      e.preventDefault();
-      dietLogs.push({
-        id: `m-${Date.now()}`,
-        date: document.getElementById('m-date').value,
-        meal: document.getElementById('m-name').value.trim(),
-        kcal: Number(document.getElementById('m-kcal').value) || 0,
-        protein: Number(document.getElementById('m-protein').value) || 0,
-        carbs: Number(document.getElementById('m-carbs').value) || 0,
-        fat: Number(document.getElementById('m-fat').value) || 0,
-        water: Number(document.getElementById('m-water').value) || 0
-      });
-      document.getElementById('m-name').value = '';
-      document.getElementById('m-kcal').value = '';
-      document.getElementById('m-protein').value = '';
-      document.getElementById('m-carbs').value = '';
-      document.getElementById('m-fat').value = '';
-      document.getElementById('m-water').value = '';
-      refreshAll(true);
-      showToast('Meal added to daily balance!');
-    });
-
-    window.deleteMeal = function (id) {
-      dietLogs = dietLogs.filter(m => m.id !== id);
-      refreshAll(true);
-      showToast('Meal removed.', 'info');
-    };
-
-    document.getElementById('btn-save-profile').addEventListener('click', () => {
-      profile = {
-        tdee: Number(document.getElementById('prof-tdee').value) || 2100,
-        targetDeficit: Number(document.getElementById('prof-target').value) || -500,
-        currentWeight: Number(document.getElementById('prof-weight').value) || 75,
-        goalWeight: Number(document.getElementById('prof-goal').value) || 70
-      };
-      refreshAll(true);
-      showToast('Metabolic profile updated!');
-    });
-
     // =========================================================================
     // TABS, FILTERS, EXPORT, RESET
     // =========================================================================
@@ -1301,7 +987,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
     });
 
     document.getElementById('btn-backup-json').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ workouts, dietLogs, profile }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ workouts }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1312,14 +998,8 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAl
     });
 
     document.getElementById('btn-reset-data').addEventListener('click', () => {
-      showConfirm('Reset to Default 57?', 'This will restore all 57 baseline workouts and sample meals in local storage.', () => {
+      showConfirm('Reset to Default 57?', 'This will restore all 57 baseline workouts in local storage.', () => {
         workouts = structuredClone(DEFAULT_WORKOUTS);
-        dietLogs = structuredClone(DEFAULT_MEALS);
-        profile = { tdee: 2100, targetDeficit: -500, currentWeight: 75.0, goalWeight: 70.0 };
-        document.getElementById('prof-tdee').value = profile.tdee;
-        document.getElementById('prof-target').value = profile.targetDeficit;
-        document.getElementById('prof-weight').value = profile.currentWeight;
-        document.getElementById('prof-goal').value = profile.goalWeight;
         refreshAll(false);
         showToast('Restored default 57 sessions!', 'info');
       });
