@@ -1,0 +1,358 @@
+<!-- ... existing code ... -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Cloud Sync Button & Live Status Pill -->
+        <button id="btn-open-cloud-sync" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-500/60 text-xs font-semibold text-slate-200 transition shadow-sm">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+          </svg>
+          <span>Cloud Sync</span>
+          <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600">Local Only</span>
+        </button>
+
+        <!-- Anomaly Toggle -->
+        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300 cursor-pointer hover:border-amber-500/50 transition select-none">
+<!-- ... existing code ... -->
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-300 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Google Sheets Cloud Sync</h3>
+            <p class="text-xs text-slate-400">Sync workouts, meals &amp; profile across devices via your Apps Script Web App URL.</p>
+          </div>
+        </div>
+        <button id="btn-close-cloud-sync" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Status & Timestamp Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Status:</span>
+          <span id="modal-sync-badge" class="px-2 py-0.5 rounded-full font-bold bg-slate-700 text-slate-300 border border-slate-600">Local Only</span>
+        </div>
+        <div class="text-slate-400">
+          Last synced: <span id="modal-last-synced" class="font-mono text-slate-200">Never</span>
+        </div>
+      </div>
+
+      <!-- Web App URL Input -->
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-300">Google Apps Script Web App URL</label>
+        <input type="url" id="cloud-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-indigo-500" />
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="cloud-autosync-toggle" checked class="w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+            <span>Auto-Sync on Save (background POST after any edit)</span>
+          </label>
+          <button id="btn-save-cloud-url" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+            Save URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="btn-cloud-test" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-2">
+          <span>Test Connection</span>
+        </button>
+        <button id="btn-cloud-pull" class="px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-bold text-indigo-300 transition flex items-center justify-center gap-2">
+          <span>Pull from Sheet</span>
+        </button>
+        <button id="btn-cloud-push" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <span>Push All to Sheet</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Apps Script Snippet Viewer -->
+      <div class="border border-slate-800 rounded-xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950/90 border-b border-slate-800">
+          <span class="text-xs font-semibold text-slate-300">Apps Script Backend (<code class="text-indigo-300">Code.gs</code>)</span>
+          <button id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition">
+            Copy Script
+          </button>
+        </div>
+        <pre id="gas-snippet-box" class="p-3 bg-slate-950 text-[11px] text-slate-300 font-mono overflow-x-auto max-h-40 leading-relaxed">// Setup: Google Sheet -> Extensions -> Apps Script -> Paste Code.gs
+// Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)
+const SHEET_WORKOUTS='Workouts',SHEET_MEALS='Meals',SHEET_PROFILE='Profile';
+const W_H=['id','date','jumps','mins','jpm','kcal','anomaly','trips','rest','hr','rpe','notes'];
+const M_H=['id','date','meal','kcal','protein','carbs','fat','water'];
+function gs(ss,n,h){let s=ss.getSheetByName(n);if(!s){s=ss.insertSheet(n);s.appendRow(h);s.setFrozenRows(1);}return s;}
+function toObj(s,h){const l=s.getLastRow();if(l&lt;=1)return[];return s.getRange(2,1,l-1,h.length).getValues().map(r=>{const o={};h.forEach((k,i)=>{let v=r[i];if(v instanceof Date)v=Utilities.formatDate(v,Session.getScriptTimeZone(),'yyyy-MM-dd');o[k]=v===''?null:v;});return o;});}
+function doGet(){const ss=SpreadsheetApp.getActiveSpreadsheet();const p={};toObj(gs(ss,SHEET_PROFILE,['key','value']),['key','value']).forEach(r=>{if(r.key!=null)p[r.key]=isNaN(Number(r.value))?r.value:Number(r.value);});return ContentService.createTextOutput(JSON.stringify({status:'ok',workouts:toObj(gs(ss,SHEET_WORKOUTS,W_H),W_H),meals:toObj(gs(ss,SHEET_MEALS,M_H),M_H),profile:p})).setMimeType(ContentService.MimeType.JSON);}
+function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAll'){const ss=SpreadsheetApp.getActiveSpreadsheet();const ws=gs(ss,SHEET_WORKOUTS,W_H);ws.clearContents();ws.appendRow(W_H);if(d.workouts&amp;&amp;d.workouts.length)ws.getRange(2,1,d.workouts.length,W_H.length).setValues(d.workouts.map(w=>W_H.map(k=>w[k]??'')));const ms=gs(ss,SHEET_MEALS,M_H);ms.clearContents();ms.appendRow(M_H);if(d.meals&amp;&amp;d.meals.length)ms.getRange(2,1,d.meals.length,M_H.length).setValues(d.meals.map(m=>M_H.map(k=>m[k]??'')));const ps=gs(ss,SHEET_PROFILE,['key','value']);ps.clearContents();ps.appendRow(['key','value']);const pr=Object.keys(d.profile||{}).map(k=>[k,d.profile[k]]);if(pr.length)ps.getRange(2,1,pr.length,2).setValues(pr);return ContentService.createTextOutput(JSON.stringify({status:'ok',timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}}</pre>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+    const STORAGE_KEYS = {
+      workouts: 'rj_tracker_workouts_v1',
+      diet: 'rj_tracker_diet_v1',
+      profile: 'rj_tracker_profile_v1',
+      excludeAnomaly: 'rj_tracker_exclude_anomaly_v1',
+      theme: 'rj_tracker_theme_v1',
+      cloudUrl: 'rj_tracker_cloud_url_v1',
+      autoSync: 'rj_tracker_auto_sync_v1',
+      lastSynced: 'rj_tracker_last_synced_v1'
+    };
+
+    // App State
+    let workouts = [];
+    let dietLogs = [];
+    let profile = { tdee: 2100, targetDeficit: -500, currentWeight: 75.0, goalWeight: 70.0 };
+    let excludeAnomaly = true;
+    let cloudUrl = '';
+    let autoSync = true;
+    let lastSynced = '';
+<!-- ... existing code ... -->
+      try {
+        const ex = localStorage.getItem(STORAGE_KEYS.excludeAnomaly);
+        if (ex !== null) excludeAnomaly = JSON.parse(ex);
+      } catch {}
+      cloudUrl = localStorage.getItem(STORAGE_KEYS.cloudUrl) || '';
+      try {
+        const as = localStorage.getItem(STORAGE_KEYS.autoSync);
+        if (as !== null) autoSync = JSON.parse(as);
+      } catch {}
+      lastSynced = localStorage.getItem(STORAGE_KEYS.lastSynced) || '';
+
+      document.getElementById('toggle-exclude-anomaly').checked = excludeAnomaly;
+      document.getElementById('prof-tdee').value = profile.tdee;
+      document.getElementById('prof-target').value = profile.targetDeficit;
+      document.getElementById('prof-weight').value = profile.currentWeight;
+      document.getElementById('prof-goal').value = profile.goalWeight;
+      document.getElementById('cloud-url-input').value = cloudUrl;
+      document.getElementById('cloud-autosync-toggle').checked = autoSync;
+      updateSyncStatusUI(cloudUrl ? 'synced' : 'local', lastSynced ? undefined : 'Local Only');
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.workouts, JSON.stringify(workouts));
+      localStorage.setItem(STORAGE_KEYS.diet, JSON.stringify(dietLogs));
+      localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
+      localStorage.setItem(STORAGE_KEYS.excludeAnomaly, JSON.stringify(excludeAnomaly));
+      localStorage.setItem(STORAGE_KEYS.cloudUrl, cloudUrl);
+      localStorage.setItem(STORAGE_KEYS.autoSync, JSON.stringify(autoSync));
+      if (lastSynced) localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
+    }
+
+    // =========================================================================
+    // CLOUD SYNC (Google Apps Script Web App)
+    // =========================================================================
+    function updateSyncStatusUI(state, customLabel) {
+      const pill = document.getElementById('sync-status-pill');
+      const badge = document.getElementById('modal-sync-badge');
+      const tsEl = document.getElementById('modal-last-synced');
+
+      const map = {
+        local: { label: 'Local Only', cls: 'bg-slate-700 text-slate-300 border-slate-600' },
+        syncing: { label: 'Syncing...', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse' },
+        synced: { label: 'Synced', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+        error: { label: 'Error', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+      };
+      const cfg = map[state] || map.local;
+      const text = customLabel || cfg.label;
+
+      pill.textContent = text;
+      pill.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border ${cfg.cls}`;
+      badge.textContent = text;
+      badge.className = `px-2 py-0.5 rounded-full font-bold border ${cfg.cls}`;
+      tsEl.textContent = lastSynced ? new Date(lastSynced).toLocaleString() : 'Never';
+    }
+
+    async function pushAllToSheet(silent = false) {
+      if (!cloudUrl) {
+        updateSyncStatusUI('local');
+        if (!silent) showToast('Paste your Apps Script Web App URL first.', 'error');
+        return false;
+      }
+      updateSyncStatusUI('syncing');
+      try {
+        // Use text/plain;charset=utf-8 to avoid CORS preflight with Google Apps Script
+        const res = await fetch(cloudUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            workouts,
+            meals: dietLogs,
+            profile
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          lastSynced = data.timestamp || new Date().toISOString();
+          localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
+          updateSyncStatusUI('synced');
+          if (!silent) showToast('All data pushed to Google Sheet!');
+          return true;
+        }
+        throw new Error(data.message || 'Unexpected response');
+      } catch (err) {
+        updateSyncStatusUI('error');
+        if (!silent) showToast(`Sync failed: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    async function pullFromSheet() {
+      if (!cloudUrl) {
+        updateSyncStatusUI('local');
+        showToast('Paste your Apps Script Web App URL first.', 'error');
+        return;
+      }
+      updateSyncStatusUI('syncing');
+      try {
+        const res = await fetch(`${cloudUrl}${cloudUrl.includes('?') ? '&' : '?'}t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'Invalid response');
+
+        if (Array.isArray(data.workouts) && data.workouts.length > 0) {
+          workouts = data.workouts.map((w, i) => ({
+            ...w,
+            id: w.id || `cloud-w-${i + 1}`,
+            jumps: Number(w.jumps) || 0,
+            mins: Number(w.mins) || 0,
+            jpm: Number(w.jpm) || Number(((Number(w.jumps) || 0) / (Number(w.mins) || 1)).toFixed(2)),
+            kcal: Number(w.kcal) || 0,
+            anomaly: w.anomaly === true || w.anomaly === 'TRUE' || w.anomaly === 'true'
+          }));
+        }
+        if (Array.isArray(data.meals)) {
+          dietLogs = data.meals.map((m, i) => ({
+            ...m,
+            id: m.id || `cloud-m-${i + 1}`,
+            kcal: Number(m.kcal) || 0,
+            protein: Number(m.protein) || 0,
+            carbs: Number(m.carbs) || 0,
+            fat: Number(m.fat) || 0,
+            water: Number(m.water) || 0
+          }));
+        }
+        if (data.profile && Object.keys(data.profile).length > 0) {
+          profile = { ...profile, ...data.profile };
+          document.getElementById('prof-tdee').value = profile.tdee;
+          document.getElementById('prof-target').value = profile.targetDeficit;
+          document.getElementById('prof-weight').value = profile.currentWeight;
+          document.getElementById('prof-goal').value = profile.goalWeight;
+        }
+
+        lastSynced = data.timestamp || new Date().toISOString();
+        localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
+        updateSyncStatusUI('synced');
+        refreshAll(false); // do not trigger auto-push right after pull
+        showToast('Pulled latest data from Google Sheet!');
+      } catch (err) {
+        updateSyncStatusUI('error');
+        showToast(`Pull failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function testCloudConnection() {
+      if (!cloudUrl) {
+        showToast('Paste your Apps Script Web App URL first.', 'error');
+        return;
+      }
+      updateSyncStatusUI('syncing');
+      try {
+        const res = await fetch(`${cloudUrl}${cloudUrl.includes('?') ? '&' : '?'}ping=1&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          updateSyncStatusUI('synced');
+          showToast(`Connected! Sheet has ${data.workouts?.length ?? 0} workouts & ${data.meals?.length ?? 0} meals.`);
+        } else {
+          throw new Error(data.message || 'Check script deployment');
+        }
+      } catch (err) {
+        updateSyncStatusUI('error');
+        showToast(`Connection failed: ${err.message}`, 'error');
+      }
+    }
+<!-- ... existing code ... -->
+    function refreshAll(triggerCloud = true) {
+      saveState();
+      renderKPIs();
+      renderCharts();
+      renderHistoryTable();
+      renderDietTables();
+      if (triggerCloud && cloudUrl && autoSync) {
+        pushAllToSheet(true);
+      }
+    }
+<!-- ... existing code ... -->
+    // Cloud Sync Modal Events
+    const syncModal = document.getElementById('cloud-sync-modal');
+    document.getElementById('btn-open-cloud-sync').addEventListener('click', () => {
+      document.getElementById('cloud-url-input').value = cloudUrl;
+      document.getElementById('cloud-autosync-toggle').checked = autoSync;
+      syncModal.classList.remove('hidden');
+      syncModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-cloud-sync').addEventListener('click', () => {
+      syncModal.classList.add('hidden');
+      syncModal.classList.remove('flex');
+    });
+    document.getElementById('btn-save-cloud-url').addEventListener('click', () => {
+      cloudUrl = document.getElementById('cloud-url-input').value.trim();
+      autoSync = document.getElementById('cloud-autosync-toggle').checked;
+      saveState();
+      updateSyncStatusUI(cloudUrl ? 'synced' : 'local', cloudUrl ? 'URL Saved' : 'Local Only');
+      showToast(cloudUrl ? 'Cloud Web App URL saved!' : 'Switched to Local Only mode.', 'info');
+    });
+    document.getElementById('cloud-autosync-toggle').addEventListener('change', e => {
+      autoSync = e.target.checked;
+      saveState();
+    });
+    document.getElementById('btn-cloud-test').addEventListener('click', () => {
+      cloudUrl = document.getElementById('cloud-url-input').value.trim();
+      saveState();
+      testCloudConnection();
+    });
+    document.getElementById('btn-cloud-pull').addEventListener('click', () => {
+      cloudUrl = document.getElementById('cloud-url-input').value.trim();
+      saveState();
+      pullFromSheet();
+    });
+    document.getElementById('btn-cloud-push').addEventListener('click', () => {
+      cloudUrl = document.getElementById('cloud-url-input').value.trim();
+      saveState();
+      pushAllToSheet(false);
+    });
+    document.getElementById('btn-copy-gas').addEventListener('click', () => {
+      const codeText = document.getElementById('gas-snippet-box').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = codeText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Apps Script snippet copied!');
+    });
+
+    // Initialize App
+    loadState();
+    refreshAll(false);
+  </script>
+</body>
+</html>
