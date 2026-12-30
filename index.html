@@ -1,4 +1,57 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rope Jump & Calorie Deficit Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tab-active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.7); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- App Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Rope Jump &amp; Calorie Deficit Tracker</h1>
+          <p class="text-xs text-slate-400">Performance analytics, upcoming workouts, diet tracking &amp; Google Sheets sync</p>
+        </div>
+      </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <!-- Cloud Sync Button & Live Status Pill -->
         <button id="btn-open-cloud-sync" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-500/60 text-xs font-semibold text-slate-200 transition shadow-sm">
@@ -11,9 +64,346 @@
 
         <!-- Anomaly Toggle -->
         <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300 cursor-pointer hover:border-amber-500/50 transition select-none">
-<!-- ... existing code ... -->
+          <input type="checkbox" id="toggle-exclude-anomaly" checked class="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer" />
+          <span>Exclude 165* anomaly</span>
+        </label>
+
+        <!-- Utility Buttons -->
+        <button id="btn-export-csv" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">Export CSV</button>
+        <button id="btn-backup-json" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">Backup JSON</button>
+        <button id="btn-reset-data" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-xs font-semibold text-rose-300 transition">Reset 57</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 bg-slate-900/60 border border-slate-800/80 p-1.5 rounded-2xl">
+      <button data-tab="overview" class="tab-btn tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Overview</button>
+      <button data-tab="log" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Log Workout</button>
+      <button data-tab="diet" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Diet &amp; Calorie Deficit</button>
+      <button data-tab="history" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/70 transition">History Table</button>
+    </nav>
+
+    <!-- ===================== TAB 1: OVERVIEW ===================== -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Sessions</p>
+          <p id="kpi-sessions" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">57</p>
+          <p id="kpi-date-range" class="text-[11px] text-slate-500 mt-1">Sep 21 – Dec 29</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Jumps</p>
+          <p id="kpi-jumps" class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1.5">97,050</p>
+          <p id="kpi-avg-jumps" class="text-[11px] text-slate-500 mt-1">Avg 1,703 / session</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Hours</p>
+          <p id="kpi-hours" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1.5">23.4</p>
+          <p id="kpi-mins" class="text-[11px] text-slate-500 mt-1">1,405.8 min logged</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Peak JPM</p>
+          <p id="kpi-peak-jpm" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1.5">78.19</p>
+          <p id="kpi-avg-jpm" class="text-[11px] text-slate-500 mt-1">Avg 68.9 JPM</p>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Kcal</p>
+            <span id="kpi-anomaly-note" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">excl. 165*</span>
+          </div>
+          <p id="kpi-kcal" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1.5">13,633</p>
+          <p id="kpi-avg-kcal" class="text-[11px] text-slate-500 mt-1">Avg 243 kcal / session</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Main Progression Chart -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Cadence &amp; Volume Progression</h2>
+              <p class="text-xs text-slate-400">Jumps/Min (line) vs. Total Jumps per session (bars)</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-progression"></canvas>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="mb-4">
+            <h2 class="text-sm font-bold text-white">Monthly Summary</h2>
+            <p class="text-xs text-slate-400">Average JPM &amp; Session count by month</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-monthly"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calorie Deficit vs Target Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Daily Calorie Balance vs. Deficit Target</h2>
+            <p class="text-xs text-slate-400">Net balance = Intake − (Base TDEE + Rope Jump Burn). Negative means calorie deficit.</p>
+          </div>
+          <span id="overview-deficit-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Target: -500 kcal/day</span>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chart-deficit"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: LOG WORKOUT ===================== -->
+    <section id="tab-log" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <h2 id="workout-form-title" class="text-base sm:text-lg font-bold text-white">Log Upcoming Rope Jump Session</h2>
+            <p class="text-xs text-slate-400">Add new sessions starting from 2026-12-30 or edit existing records.</p>
+          </div>
+          <button id="btn-cancel-edit" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel Edit</button>
+        </div>
+
+        <form id="workout-form" class="space-y-4">
+          <input type="hidden" id="w-edit-id" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Date</label>
+              <input type="date" id="w-date" required value="2026-12-30" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Total Jumps</label>
+              <input type="number" id="w-jumps" required min="1" step="1" placeholder="1800" value="1800" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Duration (Minutes)</label>
+              <input type="number" id="w-mins" required min="0.1" step="0.01" placeholder="24.50" value="24.50" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Jumps/Min (Auto)</label>
+              <input type="number" id="w-jpm" readonly step="0.01" class="w-full rounded-xl bg-slate-800/70 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-emerald-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Calories Burned (Kcal)</label>
+              <input type="number" id="w-kcal" required min="1" step="1" placeholder="255" value="255" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Trips / Snags</label>
+              <input type="number" id="w-trips" min="0" step="1" placeholder="e.g. 3" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Rest Interval</label>
+              <input type="text" id="w-rest" placeholder="e.g. 30s / 300" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Avg Heart Rate (bpm)</label>
+              <input type="number" id="w-hr" min="40" max="230" step="1" placeholder="e.g. 142" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">RPE (1–10 Effort)</label>
+              <input type="number" id="w-rpe" min="1" max="10" step="0.5" placeholder="e.g. 7.5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Session Notes</label>
+            <textarea id="w-notes" rows="2" placeholder="How did legs feel? Rope tension, fatigue, interval pacing..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <label class="flex items-center gap-2 text-xs text-amber-300 cursor-pointer select-none">
+              <input type="checkbox" id="w-anomaly" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+              <span>Flag as calorie sensor anomaly (e.g. watch disconnect)</span>
+            </label>
+            <button type="submit" id="w-submit-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition">
+              Save Workout
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: DIET & CALORIE DEFICIT ===================== -->
+    <section id="tab-diet" class="tab-panel hidden space-y-6">
+      <!-- Profile & Fat Loss Projection -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">Metabolic Profile &amp; Deficit Target</h2>
+              <p class="text-xs text-slate-400">Used to calculate daily net balance against rope-jump burn.</p>
+            </div>
+            <button id="btn-save-profile" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">Save Profile</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Base TDEE (kcal)</label>
+              <input type="number" id="prof-tdee" step="10" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Deficit Target (kcal)</label>
+              <input type="number" id="prof-target" step="50" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Current Weight (kg)</label>
+              <input type="number" id="prof-weight" step="0.1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Goal Weight (kg)</label>
+              <input type="number" id="prof-goal" step="0.1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Projection Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950/50 border border-indigo-500/30 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Fat-Loss Projection</p>
+            <p class="text-xs text-slate-400 mt-0.5">Based on ~7,700 kcal deficit = 1 kg body fat</p>
+          </div>
+          <div class="my-3 grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-[11px] text-slate-400">Logged Net Total</p>
+              <p id="diet-total-net" class="text-xl font-extrabold text-emerald-400">0 kcal</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Est. Fat Change</p>
+              <p id="diet-est-fat" class="text-xl font-extrabold text-white">0.00 kg</p>
+            </div>
+          </div>
+          <p id="diet-eta-text" class="text-xs text-indigo-200/90 border-t border-slate-800/80 pt-2.5">Log daily meals to track your pace to goal weight.</p>
+        </div>
+      </div>
+
+      <!-- Log Meal Form -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-bold text-white">Log Daily Meal</h2>
+        <form id="meal-form" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
+            <input type="date" id="m-date" required value="2026-12-30" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-2 lg:col-span-1">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Meal / Food</label>
+            <input type="text" id="m-name" required placeholder="Chicken Rice Bowl" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Kcal</label>
+            <input type="number" id="m-kcal" required min="0" step="1" placeholder="620" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Protein (g)</label>
+            <input type="number" id="m-protein" min="0" step="0.1" placeholder="45" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Carbs (g)</label>
+            <input type="number" id="m-carbs" min="0" step="0.1" placeholder="65" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Fat (g) / Water (L)</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="number" id="m-fat" min="0" step="0.1" placeholder="F(g)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+              <input type="number" id="m-water" min="0" step="0.1" placeholder="L" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <button type="submit" class="col-span-2 sm:col-span-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">Add Meal</button>
+        </form>
+      </div>
+
+      <!-- Daily Balance Summary Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="text-sm font-bold text-white">Daily Calorie Balance Summary</h2>
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
+                <th class="py-2.5 pr-3">Date</th>
+                <th class="py-2.5 px-3 text-right">Intake</th>
+                <th class="py-2.5 px-3 text-right">Base TDEE</th>
+                <th class="py-2.5 px-3 text-right">Rope Burn</th>
+                <th class="py-2.5 px-3 text-right">Net Balance</th>
+                <th class="py-2.5 px-3 text-right">P / C / F (g)</th>
+                <th class="py-2.5 px-3 text-right">Water (L)</th>
+                <th class="py-2.5 pl-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="daily-balance-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Individual Meal Entries Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="text-sm font-bold text-white">Logged Meal Entries</h2>
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
+                <th class="py-2.5 pr-3">Date</th>
+                <th class="py-2.5 px-3">Meal</th>
+                <th class="py-2.5 px-3 text-right">Kcal</th>
+                <th class="py-2.5 px-3 text-right">P / C / F</th>
+                <th class="py-2.5 px-3 text-right">Water</th>
+                <th class="py-2.5 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="meals-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: HISTORY TABLE ===================== -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Full Session History</h2>
+            <p class="text-xs text-slate-400">All 57 baseline sessions (renumbered 1–57) plus any newly logged workouts.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="history-search" placeholder="Search date or notes..." class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <select id="history-month-filter" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Months</option>
+            </select>
+            <select id="history-sort" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="jpm-desc">Highest JPM</option>
+              <option value="jumps-desc">Most Jumps</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
+                <th class="py-2.5 pr-3">#</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3 text-right">Jumps</th>
+                <th class="py-2.5 px-3 text-right">Min.</th>
+                <th class="py-2.5 px-3 text-right">JPM</th>
+                <th class="py-2.5 px-3 text-right">Kcal</th>
+                <th class="py-2.5 px-3">Extra (Trips / Rest / HR / RPE)</th>
+                <th class="py-2.5 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
       <p id="confirm-message" class="text-sm text-slate-300 mb-6">Are you sure you want to proceed?</p>
@@ -74,44 +464,111 @@
 
       <!-- Sync Action Buttons -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button id="btn-cloud-test" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-2">
-          <span>Test Connection</span>
-        </button>
-        <button id="btn-cloud-pull" class="px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-bold text-indigo-300 transition flex items-center justify-center gap-2">
-          <span>Pull from Sheet</span>
-        </button>
-        <button id="btn-cloud-push" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-          <span>Push All to Sheet</span>
-        </button>
+        <button id="btn-cloud-test" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Test Connection</button>
+        <button id="btn-cloud-pull" class="px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-bold text-indigo-300 transition">Pull from Sheet</button>
+        <button id="btn-cloud-push" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition">Push All to Sheet</button>
       </div>
 
-      <!-- Collapsible Apps Script Snippet Viewer -->
+      <!-- Built-in Copyable Apps Script Snippet -->
       <div class="border border-slate-800 rounded-xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950/90 border-b border-slate-800">
           <span class="text-xs font-semibold text-slate-300">Apps Script Backend (<code class="text-indigo-300">Code.gs</code>)</span>
-          <button id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition">
-            Copy Script
-          </button>
+          <button id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition">Copy Script</button>
         </div>
-        <pre id="gas-snippet-box" class="p-3 bg-slate-950 text-[11px] text-slate-300 font-mono overflow-x-auto max-h-40 leading-relaxed">// Setup: Google Sheet -> Extensions -> Apps Script -> Paste Code.gs
+        <pre id="gas-snippet-box" class="p-3 bg-slate-950 text-[11px] text-slate-300 font-mono overflow-x-auto max-h-44 leading-relaxed">// Setup: Google Sheet -> Extensions -> Apps Script -> Paste Code.gs
 // Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)
 const SHEET_WORKOUTS='Workouts',SHEET_MEALS='Meals',SHEET_PROFILE='Profile';
 const W_H=['id','date','jumps','mins','jpm','kcal','anomaly','trips','rest','hr','rpe','notes'];
 const M_H=['id','date','meal','kcal','protein','carbs','fat','water'];
 function gs(ss,n,h){let s=ss.getSheetByName(n);if(!s){s=ss.insertSheet(n);s.appendRow(h);s.setFrozenRows(1);}return s;}
 function toObj(s,h){const l=s.getLastRow();if(l&lt;=1)return[];return s.getRange(2,1,l-1,h.length).getValues().map(r=>{const o={};h.forEach((k,i)=>{let v=r[i];if(v instanceof Date)v=Utilities.formatDate(v,Session.getScriptTimeZone(),'yyyy-MM-dd');o[k]=v===''?null:v;});return o;});}
-function doGet(){const ss=SpreadsheetApp.getActiveSpreadsheet();const p={};toObj(gs(ss,SHEET_PROFILE,['key','value']),['key','value']).forEach(r=>{if(r.key!=null)p[r.key]=isNaN(Number(r.value))?r.value:Number(r.value);});return ContentService.createTextOutput(JSON.stringify({status:'ok',workouts:toObj(gs(ss,SHEET_WORKOUTS,W_H),W_H),meals:toObj(gs(ss,SHEET_MEALS,M_H),M_H),profile:p})).setMimeType(ContentService.MimeType.JSON);}
-function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAll'){const ss=SpreadsheetApp.getActiveSpreadsheet();const ws=gs(ss,SHEET_WORKOUTS,W_H);ws.clearContents();ws.appendRow(W_H);if(d.workouts&amp;&amp;d.workouts.length)ws.getRange(2,1,d.workouts.length,W_H.length).setValues(d.workouts.map(w=>W_H.map(k=>w[k]??'')));const ms=gs(ss,SHEET_MEALS,M_H);ms.clearContents();ms.appendRow(M_H);if(d.meals&amp;&amp;d.meals.length)ms.getRange(2,1,d.meals.length,M_H.length).setValues(d.meals.map(m=>M_H.map(k=>m[k]??'')));const ps=gs(ss,SHEET_PROFILE,['key','value']);ps.clearContents();ps.appendRow(['key','value']);const pr=Object.keys(d.profile||{}).map(k=>[k,d.profile[k]]);if(pr.length)ps.getRange(2,1,pr.length,2).setValues(pr);return ContentService.createTextOutput(JSON.stringify({status:'ok',timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}}</pre>
+function doGet(){const ss=SpreadsheetApp.getActiveSpreadsheet();const p={};toObj(gs(ss,SHEET_PROFILE,['key','value']),['key','value']).forEach(r=>{if(r.key!=null)p[r.key]=isNaN(Number(r.value))?r.value:Number(r.value);});return ContentService.createTextOutput(JSON.stringify({status:'ok',workouts:toObj(gs(ss,SHEET_WORKOUTS,W_H),W_H),meals:toObj(gs(ss,SHEET_MEALS,M_H),M_H),profile:p,timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}
+function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='pushAll'||d.action==='syncAll'){const ss=SpreadsheetApp.getActiveSpreadsheet();const ws=gs(ss,SHEET_WORKOUTS,W_H);ws.clearContents();ws.appendRow(W_H);if(d.workouts&amp;&amp;d.workouts.length)ws.getRange(2,1,d.workouts.length,W_H.length).setValues(d.workouts.map(w=>W_H.map(k=>w[k]??'')));const ms=gs(ss,SHEET_MEALS,M_H);ms.clearContents();ms.appendRow(M_H);if(d.meals&amp;&amp;d.meals.length)ms.getRange(2,1,d.meals.length,M_H.length).setValues(d.meals.map(m=>M_H.map(k=>m[k]??'')));const ps=gs(ss,SHEET_PROFILE,['key','value']);ps.clearContents();ps.appendRow(['key','value']);const pr=Object.keys(d.profile||{}).map(k=>[k,d.profile[k]]);if(pr.length)ps.getRange(2,1,pr.length,2).setValues(pr);return ContentService.createTextOutput(JSON.stringify({status:'ok',timestamp:new Date().toISOString()})).setMimeType(ContentService.MimeType.JSON);}}</pre>
       </div>
     </div>
   </div>
-<!-- ... existing code ... -->
+
+  <script>
+    // =========================================================================
+    // DEFAULT DATASET: All 57 exact historical sessions (renumbered 1-57)
+    // =========================================================================
+    const DEFAULT_WORKOUTS = [
+      { id: 'w-01', date: '2026-09-21', jumps: 1500, mins: 29.07, jpm: 51.60, kcal: 224, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-02', date: '2026-09-23', jumps: 1500, mins: 24.75, jpm: 60.61, kcal: 222, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-03', date: '2026-09-27', jumps: 1500, mins: 23.98, jpm: 62.55, kcal: 227, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-04', date: '2026-09-28', jumps: 1500, mins: 23.10, jpm: 64.94, kcal: 226, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-05', date: '2026-09-29', jumps: 1500, mins: 23.95, jpm: 62.63, kcal: 226, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-06', date: '2026-09-30', jumps: 1500, mins: 23.25, jpm: 64.52, kcal: 222, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-07', date: '2026-10-06', jumps: 1550, mins: 24.40, jpm: 63.52, kcal: 234, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-08', date: '2026-10-07', jumps: 1550, mins: 25.15, jpm: 61.63, kcal: 231, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-09', date: '2026-10-08', jumps: 1550, mins: 23.77, jpm: 65.21, kcal: 223, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-10', date: '2026-10-13', jumps: 1550, mins: 25.12, jpm: 61.70, kcal: 233, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-11', date: '2026-10-14', jumps: 1550, mins: 26.33, jpm: 58.87, kcal: 224, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-12', date: '2026-10-15', jumps: 1550, mins: 25.52, jpm: 60.74, kcal: 224, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-13', date: '2026-10-20', jumps: 1550, mins: 23.13, jpm: 67.01, kcal: 231, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-14', date: '2026-10-21', jumps: 1600, mins: 24.55, jpm: 65.17, kcal: 232, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-15', date: '2026-10-22', jumps: 1600, mins: 22.85, jpm: 70.02, kcal: 225, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-16', date: '2026-10-24', jumps: 1600, mins: 21.85, jpm: 73.23, kcal: 222, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-17', date: '2026-10-26', jumps: 1650, mins: 24.60, jpm: 67.07, kcal: 232, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-18', date: '2026-10-27', jumps: 1650, mins: 24.83, jpm: 66.45, kcal: 230, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-19', date: '2026-10-31', jumps: 1650, mins: 23.50, jpm: 70.21, kcal: 233, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-20', date: '2026-11-02', jumps: 1650, mins: 24.02, jpm: 68.69, kcal: 239, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-21', date: '2026-11-03', jumps: 1700, mins: 22.82, jpm: 74.50, kcal: 234, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-22', date: '2026-11-04', jumps: 1700, mins: 23.65, jpm: 71.88, kcal: 240, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-23', date: '2026-11-05', jumps: 1700, mins: 23.87, jpm: 71.22, kcal: 237, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-24', date: '2026-11-07', jumps: 1700, mins: 22.33, jpm: 76.13, kcal: 165, anomaly: true, trips: null, rest: '', hr: null, rpe: null, notes: 'Flagged anomaly (165* kcal)' },
+      { id: 'w-25', date: '2026-11-08', jumps: 1700, mins: 24.30, jpm: 69.96, kcal: 237, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-26', date: '2026-11-09', jumps: 1700, mins: 22.82, jpm: 74.50, kcal: 243, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-27', date: '2026-11-10', jumps: 1700, mins: 22.73, jpm: 74.79, kcal: 243, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-28', date: '2026-11-11', jumps: 1700, mins: 23.37, jpm: 72.74, kcal: 242, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-29', date: '2026-11-12', jumps: 1800, mins: 25.32, jpm: 71.09, kcal: 260, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-30', date: '2026-11-14', jumps: 1800, mins: 26.38, jpm: 68.23, kcal: 261, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-31', date: '2026-11-16', jumps: 1800, mins: 26.48, jpm: 67.98, kcal: 269, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-32', date: '2026-11-17', jumps: 1800, mins: 23.02, jpm: 78.19, kcal: 234, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: 'Peak JPM!' },
+      { id: 'w-33', date: '2026-11-18', jumps: 1800, mins: 24.38, jpm: 73.83, kcal: 241, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-34', date: '2026-11-19', jumps: 1800, mins: 23.45, jpm: 76.76, kcal: 245, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-35', date: '2026-11-21', jumps: 1800, mins: 24.22, jpm: 74.32, kcal: 257, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-36', date: '2026-11-23', jumps: 1800, mins: 25.50, jpm: 70.59, kcal: 259, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-37', date: '2026-11-24', jumps: 1800, mins: 25.23, jpm: 71.34, kcal: 262, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-38', date: '2026-11-25', jumps: 1800, mins: 25.76, jpm: 69.88, kcal: 261, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-39', date: '2026-11-26', jumps: 1800, mins: 24.40, jpm: 73.77, kcal: 259, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-40', date: '2026-11-28', jumps: 1800, mins: 26.20, jpm: 68.70, kcal: 266, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-41', date: '2026-11-30', jumps: 1800, mins: 26.53, jpm: 67.85, kcal: 266, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-42', date: '2026-12-01', jumps: 1800, mins: 24.72, jpm: 72.82, kcal: 256, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-43', date: '2026-12-02', jumps: 1800, mins: 25.30, jpm: 71.15, kcal: 256, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-44', date: '2026-12-03', jumps: 1800, mins: 26.98, jpm: 66.72, kcal: 264, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-45', date: '2026-12-04', jumps: 1800, mins: 26.10, jpm: 68.97, kcal: 256, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-46', date: '2026-12-07', jumps: 1800, mins: 23.97, jpm: 75.09, kcal: 250, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-47', date: '2026-12-08', jumps: 1800, mins: 26.12, jpm: 68.91, kcal: 255, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-48', date: '2026-12-09', jumps: 1800, mins: 24.42, jpm: 73.71, kcal: 246, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-49', date: '2026-12-10', jumps: 1800, mins: 24.70, jpm: 72.87, kcal: 247, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-50', date: '2026-12-14', jumps: 1800, mins: 23.62, jpm: 76.21, kcal: 237, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-51', date: '2026-12-15', jumps: 1800, mins: 25.28, jpm: 71.20, kcal: 249, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-52', date: '2026-12-16', jumps: 1800, mins: 25.78, jpm: 69.82, kcal: 256, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-53', date: '2026-12-19', jumps: 1800, mins: 24.50, jpm: 73.47, kcal: 250, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-54', date: '2026-12-23', jumps: 1800, mins: 26.45, jpm: 68.05, kcal: 259, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-55', date: '2026-12-25', jumps: 1800, mins: 26.98, jpm: 66.72, kcal: 258, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-56', date: '2026-12-28', jumps: 1800, mins: 27.07, jpm: 66.49, kcal: 254, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' },
+      { id: 'w-57', date: '2026-12-29', jumps: 1800, mins: 23.37, jpm: 77.02, kcal: 264, anomaly: false, trips: null, rest: '', hr: null, rpe: null, notes: '' }
+    ];
+
+    const DEFAULT_MEALS = [
+      { id: 'm-01', date: '2026-12-25', meal: 'Oatmeal & Whey Breakfast', kcal: 420, protein: 34, carbs: 52, fat: 8, water: 0.6 },
+      { id: 'm-02', date: '2026-12-25', meal: 'Christmas Roast Chicken & Veg', kcal: 780, protein: 58, carbs: 55, fat: 28, water: 1.0 },
+      { id: 'm-03', date: '2026-12-25', meal: 'Salmon & Sweet Potato Dinner', kcal: 610, protein: 42, carbs: 48, fat: 22, water: 0.8 },
+      { id: 'm-04', date: '2026-12-28', meal: 'Eggs & Sourdough Toast', kcal: 430, protein: 24, carbs: 38, fat: 18, water: 0.5 },
+      { id: 'm-05', date: '2026-12-28', meal: 'Grilled Chicken Rice Bowl', kcal: 680, protein: 50, carbs: 72, fat: 16, water: 1.0 },
+      { id: 'm-06', date: '2026-12-28', meal: 'Beef Stir-Fry & Brown Rice', kcal: 690, protein: 44, carbs: 64, fat: 24, water: 0.8 },
+      { id: 'm-07', date: '2026-12-29', meal: 'Greek Yogurt & Berries', kcal: 320, protein: 28, carbs: 36, fat: 5, water: 0.6 },
+      { id: 'm-08', date: '2026-12-29', meal: 'Tuna Poke Bowl', kcal: 690, protein: 46, carbs: 74, fat: 18, water: 1.0 },
+      { id: 'm-09', date: '2026-12-29', meal: 'Steamed Fish & Broccoli Rice', kcal: 710, protein: 52, carbs: 62, fat: 20, water: 0.9 }
+    ];
+
     const STORAGE_KEYS = {
       workouts: 'rj_tracker_workouts_v1',
       diet: 'rj_tracker_diet_v1',
       profile: 'rj_tracker_profile_v1',
       excludeAnomaly: 'rj_tracker_exclude_anomaly_v1',
-      theme: 'rj_tracker_theme_v1',
       cloudUrl: 'rj_tracker_cloud_url_v1',
       autoSync: 'rj_tracker_auto_sync_v1',
       lastSynced: 'rj_tracker_last_synced_v1'
@@ -125,11 +582,81 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
     let cloudUrl = '';
     let autoSync = true;
     let lastSynced = '';
-<!-- ... existing code ... -->
+
+    // Chart instances
+    let chartProgression = null;
+    let chartMonthly = null;
+    let chartDeficit = null;
+
+    // =========================================================================
+    // UTILITIES: Toast & Custom Confirm Modal
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-indigo-950/95 border-indigo-500/50 text-indigo-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(12px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // =========================================================================
+    // STATE LOAD / SAVE
+    // =========================================================================
+    function loadState() {
+      try {
+        const w = localStorage.getItem(STORAGE_KEYS.workouts);
+        workouts = w ? JSON.parse(w) : structuredClone(DEFAULT_WORKOUTS);
+      } catch { workouts = structuredClone(DEFAULT_WORKOUTS); }
+
+      try {
+        const d = localStorage.getItem(STORAGE_KEYS.diet);
+        dietLogs = d ? JSON.parse(d) : structuredClone(DEFAULT_MEALS);
+      } catch { dietLogs = structuredClone(DEFAULT_MEALS); }
+
+      try {
+        const p = localStorage.getItem(STORAGE_KEYS.profile);
+        if (p) profile = { ...profile, ...JSON.parse(p) };
+      } catch {}
+
       try {
         const ex = localStorage.getItem(STORAGE_KEYS.excludeAnomaly);
         if (ex !== null) excludeAnomaly = JSON.parse(ex);
       } catch {}
+
       cloudUrl = localStorage.getItem(STORAGE_KEYS.cloudUrl) || '';
       try {
         const as = localStorage.getItem(STORAGE_KEYS.autoSync);
@@ -144,7 +671,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
       document.getElementById('prof-goal').value = profile.goalWeight;
       document.getElementById('cloud-url-input').value = cloudUrl;
       document.getElementById('cloud-autosync-toggle').checked = autoSync;
-      updateSyncStatusUI(cloudUrl ? 'synced' : 'local', lastSynced ? undefined : 'Local Only');
+      updateSyncStatusUI(cloudUrl ? 'synced' : 'local', lastSynced ? undefined : (cloudUrl ? 'URL Saved' : 'Local Only'));
     }
 
     function saveState() {
@@ -158,7 +685,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
     }
 
     // =========================================================================
-    // CLOUD SYNC (Google Apps Script Web App)
+    // GOOGLE SHEETS CLOUD SYNC
     // =========================================================================
     function updateSyncStatusUI(state, customLabel) {
       const pill = document.getElementById('sync-status-pill');
@@ -189,12 +716,11 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
       }
       updateSyncStatusUI('syncing');
       try {
-        // Use text/plain;charset=utf-8 to avoid CORS preflight with Google Apps Script
         const res = await fetch(cloudUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'syncAll',
+            action: 'pushAll',
             workouts,
             meals: dietLogs,
             profile
@@ -224,7 +750,8 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
       }
       updateSyncStatusUI('syncing');
       try {
-        const res = await fetch(`${cloudUrl}${cloudUrl.includes('?') ? '&' : '?'}t=${Date.now()}`);
+        const sep = cloudUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cloudUrl}${sep}action=pull&t=${Date.now()}`);
         const data = await res.json();
         if (data.status !== 'ok') throw new Error(data.message || 'Invalid response');
 
@@ -261,7 +788,7 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
         lastSynced = data.timestamp || new Date().toISOString();
         localStorage.setItem(STORAGE_KEYS.lastSynced, lastSynced);
         updateSyncStatusUI('synced');
-        refreshAll(false); // do not trigger auto-push right after pull
+        refreshAll(false);
         showToast('Pulled latest data from Google Sheet!');
       } catch (err) {
         updateSyncStatusUI('error');
@@ -276,7 +803,8 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
       }
       updateSyncStatusUI('syncing');
       try {
-        const res = await fetch(`${cloudUrl}${cloudUrl.includes('?') ? '&' : '?'}ping=1&t=${Date.now()}`);
+        const sep = cloudUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cloudUrl}${sep}action=pull&ping=1&t=${Date.now()}`);
         const data = await res.json();
         if (data.status === 'ok') {
           updateSyncStatusUI('synced');
@@ -289,7 +817,305 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
         showToast(`Connection failed: ${err.message}`, 'error');
       }
     }
-<!-- ... existing code ... -->
+
+    // =========================================================================
+    // RENDER: KPIs
+    // =========================================================================
+    function getSortedWorkouts() {
+      return [...workouts].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderKPIs() {
+      const sorted = getSortedWorkouts();
+      const totalSessions = sorted.length;
+      const totalJumps = sorted.reduce((s, w) => s + w.jumps, 0);
+      const totalMins = sorted.reduce((s, w) => s + w.mins, 0);
+      const peakJpm = sorted.reduce((m, w) => Math.max(m, w.jpm), 0);
+      const avgJpm = totalSessions ? sorted.reduce((s, w) => s + w.jpm, 0) / totalSessions : 0;
+
+      const kcalList = excludeAnomaly ? sorted.filter(w => !w.anomaly) : sorted;
+      const totalKcal = kcalList.reduce((s, w) => s + w.kcal, 0);
+      const avgKcal = kcalList.length ? totalKcal / kcalList.length : 0;
+
+      document.getElementById('kpi-sessions').textContent = totalSessions.toLocaleString();
+      document.getElementById('kpi-date-range').textContent = totalSessions ? `${sorted[0].date} → ${sorted[sorted.length - 1].date}` : 'No data';
+      document.getElementById('kpi-jumps').textContent = totalJumps.toLocaleString();
+      document.getElementById('kpi-avg-jumps').textContent = `Avg ${Math.round(totalSessions ? totalJumps / totalSessions : 0).toLocaleString()} / session`;
+      document.getElementById('kpi-hours').textContent = (totalMins / 60).toFixed(1);
+      document.getElementById('kpi-mins').textContent = `${totalMins.toFixed(1)} min logged`;
+      document.getElementById('kpi-peak-jpm').textContent = peakJpm.toFixed(2);
+      document.getElementById('kpi-avg-jpm').textContent = `Avg ${avgJpm.toFixed(2)} JPM`;
+      document.getElementById('kpi-kcal').textContent = totalKcal.toLocaleString();
+      document.getElementById('kpi-avg-kcal').textContent = `Avg ${Math.round(avgKcal)} kcal / session`;
+      document.getElementById('kpi-anomaly-note').textContent = excludeAnomaly ? 'excl. 165*' : 'incl. 165*';
+      document.getElementById('overview-deficit-badge').textContent = `Target: ${profile.targetDeficit} kcal/day`;
+    }
+
+    // =========================================================================
+    // RENDER: CHARTS
+    // =========================================================================
+    function renderCharts() {
+      const sorted = getSortedWorkouts();
+      const labels = sorted.map(w => w.date.slice(5)); // MM-DD
+      const jpms = sorted.map(w => w.jpm);
+      const jumps = sorted.map(w => w.jumps);
+
+      // 1. Progression Chart
+      const ctxP = document.getElementById('chart-progression').getContext('2d');
+      if (chartProgression) chartProgression.destroy();
+      chartProgression = new Chart(ctxP, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Jumps/Min',
+              data: jpms,
+              borderColor: '#34d399',
+              backgroundColor: 'rgba(52, 211, 153, 0.15)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 2.5,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Total Jumps',
+              data: jumps,
+              backgroundColor: 'rgba(99, 102, 241, 0.35)',
+              borderColor: 'rgba(99, 102, 241, 0.7)',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxRotation: 45, font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { position: 'left', ticks: { color: '#34d399', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' }, suggestedMin: 45, suggestedMax: 85 },
+            y1: { position: 'right', ticks: { color: '#818cf8', font: { size: 10 } }, grid: { drawOnChartArea: false }, suggestedMin: 1200, suggestedMax: 2100 }
+          }
+        }
+      });
+
+      // 2. Monthly Summary Chart
+      const monthlyMap = {};
+      sorted.forEach(w => {
+        const m = w.date.slice(0, 7);
+        if (!monthlyMap[m]) monthlyMap[m] = { count: 0, jpmSum: 0 };
+        monthlyMap[m].count += 1;
+        monthlyMap[m].jpmSum += w.jpm;
+      });
+      const mLabels = Object.keys(monthlyMap).sort();
+      const mAvgJpm = mLabels.map(m => Number((monthlyMap[m].jpmSum / monthlyMap[m].count).toFixed(2)));
+      const mCounts = mLabels.map(m => monthlyMap[m].count);
+
+      const ctxM = document.getElementById('chart-monthly').getContext('2d');
+      if (chartMonthly) chartMonthly.destroy();
+      chartMonthly = new Chart(ctxM, {
+        data: {
+          labels: mLabels,
+          datasets: [
+            { type: 'bar', label: 'Avg JPM', data: mAvgJpm, backgroundColor: 'rgba(16, 185, 129, 0.7)', borderRadius: 6, yAxisID: 'y' },
+            { type: 'line', label: 'Sessions', data: mCounts, borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { position: 'left', ticks: { color: '#34d399', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' }, suggestedMin: 50, suggestedMax: 80 },
+            y1: { position: 'right', ticks: { color: '#fbbf24', font: { size: 10 } }, grid: { drawOnChartArea: false }, suggestedMin: 0 }
+          }
+        }
+      });
+
+      // 3. Deficit Chart
+      const dailyRows = getDailyBalanceRows();
+      const dLabels = dailyRows.map(r => r.date.slice(5));
+      const dNets = dailyRows.map(r => r.net);
+      const dTargets = dailyRows.map(() => profile.targetDeficit);
+
+      const ctxD = document.getElementById('chart-deficit').getContext('2d');
+      if (chartDeficit) chartDeficit.destroy();
+      chartDeficit = new Chart(ctxD, {
+        data: {
+          labels: dLabels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Net Balance (kcal)',
+              data: dNets,
+              backgroundColor: dNets.map(v => v <= profile.targetDeficit ? 'rgba(52, 211, 153, 0.75)' : v < 0 ? 'rgba(251, 191, 36, 0.75)' : 'rgba(244, 63, 94, 0.75)'),
+              borderRadius: 6
+            },
+            {
+              type: 'line',
+              label: 'Target Deficit',
+              data: dTargets,
+              borderColor: '#818cf8',
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER: DIET & DAILY BALANCE
+    // =========================================================================
+    function getDailyBalanceRows() {
+      const dates = Array.from(new Set(dietLogs.map(m => m.date))).sort();
+      return dates.map(date => {
+        const meals = dietLogs.filter(m => m.date === date);
+        const intake = meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+        const protein = meals.reduce((s, m) => s + Number(m.protein || 0), 0);
+        const carbs = meals.reduce((s, m) => s + Number(m.carbs || 0), 0);
+        const fat = meals.reduce((s, m) => s + Number(m.fat || 0), 0);
+        const water = meals.reduce((s, m) => s + Number(m.water || 0), 0);
+        const dayWorkouts = workouts.filter(w => w.date === date && (!excludeAnomaly || !w.anomaly));
+        const burn = dayWorkouts.reduce((s, w) => s + Number(w.kcal || 0), 0);
+        const net = intake - (Number(profile.tdee) + burn);
+        return { date, intake, tdee: Number(profile.tdee), burn, net, protein, carbs, fat, water };
+      });
+    }
+
+    function renderDietTables() {
+      const dailyRows = getDailyBalanceRows();
+      const totalNet = dailyRows.reduce((s, r) => s + r.net, 0);
+      const estFatKg = totalNet / 7700;
+
+      document.getElementById('diet-total-net').textContent = `${totalNet >= 0 ? '+' : ''}${Math.round(totalNet).toLocaleString()} kcal`;
+      document.getElementById('diet-total-net').className = `text-xl font-extrabold ${totalNet <= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('diet-est-fat').textContent = `${estFatKg >= 0 ? '+' : ''}${estFatKg.toFixed(2)} kg`;
+
+      const toLose = Math.max(0, Number(profile.currentWeight) - Number(profile.goalWeight));
+      const avgDailyDeficit = dailyRows.length ? totalNet / dailyRows.length : profile.targetDeficit;
+      if (toLose > 0 && avgDailyDeficit < 0) {
+        const days = Math.ceil((toLose * 7700) / Math.abs(avgDailyDeficit));
+        document.getElementById('diet-eta-text').textContent = `At ${Math.round(avgDailyDeficit)} kcal/day avg deficit, goal (${profile.goalWeight} kg) takes ~${days} days.`;
+      } else {
+        document.getElementById('diet-eta-text').textContent = toLose === 0 ? 'Goal weight reached! Maintain or set a new target.' : 'Create a daily calorie deficit to project ETA.';
+      }
+
+      // Daily balance rows
+      const balTbody = document.getElementById('daily-balance-tbody');
+      balTbody.innerHTML = dailyRows.length === 0
+        ? `<tr><td colspan="8" class="py-6 text-center text-slate-500">No diet logs yet. Add a meal above.</td></tr>`
+        : [...dailyRows].reverse().map(r => {
+            const onTarget = r.net <= profile.targetDeficit;
+            const statusCls = onTarget
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              : r.net < 0 ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+            const statusLabel = onTarget ? 'On Target' : r.net < 0 ? 'Mild Deficit' : 'Surplus';
+            return `
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-2.5 pr-3 font-mono text-slate-200">${r.date}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-white">${Math.round(r.intake).toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-right text-slate-400">${r.tdee.toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-right text-amber-300">-${r.burn.toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-right font-bold ${r.net <= 0 ? 'text-emerald-400' : 'text-rose-400'}">${r.net >= 0 ? '+' : ''}${Math.round(r.net).toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-right text-slate-300">${Math.round(r.protein)} / ${Math.round(r.carbs)} / ${Math.round(r.fat)}</td>
+                <td class="py-2.5 px-3 text-right text-sky-300">${r.water.toFixed(1)}</td>
+                <td class="py-2.5 pl-3 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${statusLabel}</span></td>
+              </tr>`;
+          }).join('');
+
+      // Individual meal rows
+      const mTbody = document.getElementById('meals-tbody');
+      const sortedMeals = [...dietLogs].sort((a, b) => b.date.localeCompare(a.date));
+      mTbody.innerHTML = sortedMeals.length === 0
+        ? `<tr><td colspan="6" class="py-6 text-center text-slate-500">No meals logged.</td></tr>`
+        : sortedMeals.map(m => `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-2.5 pr-3 font-mono text-slate-300">${m.date}</td>
+              <td class="py-2.5 px-3 font-medium text-white">${m.meal}</td>
+              <td class="py-2.5 px-3 text-right font-semibold text-amber-300">${Number(m.kcal).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right text-slate-300">${m.protein || 0} / ${m.carbs || 0} / ${m.fat || 0}g</td>
+              <td class="py-2.5 px-3 text-right text-sky-300">${Number(m.water || 0).toFixed(1)}L</td>
+              <td class="py-2.5 pl-3 text-right">
+                <button onclick="deleteMeal('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-[11px] font-semibold transition">Delete</button>
+              </td>
+            </tr>`).join('');
+    }
+
+    // =========================================================================
+    // RENDER: HISTORY TABLE
+    // =========================================================================
+    function renderHistoryTable() {
+      const monthSelect = document.getElementById('history-month-filter');
+      const currentMonth = monthSelect.value;
+      const months = Array.from(new Set(workouts.map(w => w.date.slice(0, 7)))).sort().reverse();
+      monthSelect.innerHTML = `<option value="ALL">All Months</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (months.includes(currentMonth)) monthSelect.value = currentMonth;
+
+      const query = document.getElementById('history-search').value.trim().toLowerCase();
+      const sortMode = document.getElementById('history-sort').value;
+
+      // Map chronological index 1..N
+      const chrono = getSortedWorkouts();
+      const indexMap = {};
+      chrono.forEach((w, i) => { indexMap[w.id] = i + 1; });
+
+      let list = [...workouts].filter(w => {
+        if (monthSelect.value !== 'ALL' && !w.date.startsWith(monthSelect.value)) return false;
+        if (query && !w.date.includes(query) && !(w.notes || '').toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (sortMode === 'date-desc') list.sort((a, b) => b.date.localeCompare(a.date));
+      else if (sortMode === 'date-asc') list.sort((a, b) => a.date.localeCompare(b.date));
+      else if (sortMode === 'jpm-desc') list.sort((a, b) => b.jpm - a.jpm);
+      else if (sortMode === 'jumps-desc') list.sort((a, b) => b.jumps - a.jumps);
+
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = list.map(w => {
+        const extras = [];
+        if (w.trips !== null && w.trips !== undefined && w.trips !== '') extras.push(`Trips: ${w.trips}`);
+        if (w.rest) extras.push(`Rest: ${w.rest}`);
+        if (w.hr) extras.push(`HR: ${w.hr}`);
+        if (w.rpe) extras.push(`RPE: ${w.rpe}`);
+        if (w.notes) extras.push(w.notes);
+
+        const anomBadge = w.anomaly
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">165*</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-800/45 transition ${w.anomaly ? 'bg-amber-950/15' : ''}">
+            <td class="py-2.5 pr-3 font-mono text-slate-400">${indexMap[w.id]}</td>
+            <td class="py-2.5 px-3 font-mono text-white whitespace-nowrap">${w.date}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-indigo-300">${w.jumps.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300">${Number(w.mins).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-400">${Number(w.jpm).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-amber-300 whitespace-nowrap">${w.kcal}${anomBadge}</td>
+            <td class="py-2.5 px-3 text-slate-400 max-w-xs truncate">${extras.join(' • ') || '—'}</td>
+            <td class="py-2.5 pl-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="editWorkout('${w.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/40 text-slate-200 text-[11px] font-semibold transition">Edit</button>
+              <button onclick="deleteWorkout('${w.id}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-[11px] font-semibold transition">Delete</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
     function refreshAll(triggerCloud = true) {
       saveState();
       renderKPIs();
@@ -300,8 +1126,208 @@ function doPost(e){const d=JSON.parse(e.postData.contents);if(d.action==='syncAl
         pushAllToSheet(true);
       }
     }
-<!-- ... existing code ... -->
-    // Cloud Sync Modal Events
+
+    // =========================================================================
+    // ACTIONS: WORKOUTS & MEALS
+    // =========================================================================
+    function updateAutoJPM() {
+      const jumps = Number(document.getElementById('w-jumps').value) || 0;
+      const mins = Number(document.getElementById('w-mins').value) || 0;
+      document.getElementById('w-jpm').value = mins > 0 ? (jumps / mins).toFixed(2) : '';
+    }
+    document.getElementById('w-jumps').addEventListener('input', updateAutoJPM);
+    document.getElementById('w-mins').addEventListener('input', updateAutoJPM);
+    updateAutoJPM();
+
+    document.getElementById('workout-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('w-edit-id').value;
+      const jumps = Number(document.getElementById('w-jumps').value);
+      const mins = Number(document.getElementById('w-mins').value);
+      const entry = {
+        id: editId || `w-${Date.now()}`,
+        date: document.getElementById('w-date').value,
+        jumps,
+        mins,
+        jpm: Number((jumps / mins).toFixed(2)),
+        kcal: Number(document.getElementById('w-kcal').value),
+        anomaly: document.getElementById('w-anomaly').checked,
+        trips: document.getElementById('w-trips').value === '' ? null : Number(document.getElementById('w-trips').value),
+        rest: document.getElementById('w-rest').value.trim(),
+        hr: document.getElementById('w-hr').value === '' ? null : Number(document.getElementById('w-hr').value),
+        rpe: document.getElementById('w-rpe').value === '' ? null : Number(document.getElementById('w-rpe').value),
+        notes: document.getElementById('w-notes').value.trim()
+      };
+
+      if (editId) {
+        const idx = workouts.findIndex(w => w.id === editId);
+        if (idx !== -1) workouts[idx] = entry;
+        showToast('Workout updated!');
+      } else {
+        workouts.push(entry);
+        showToast('New workout logged!');
+      }
+
+      resetWorkoutForm();
+      refreshAll(true);
+    });
+
+    function resetWorkoutForm() {
+      document.getElementById('w-edit-id').value = '';
+      document.getElementById('workout-form-title').textContent = 'Log Upcoming Rope Jump Session';
+      document.getElementById('w-submit-btn').textContent = 'Save Workout';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('w-trips').value = '';
+      document.getElementById('w-rest').value = '';
+      document.getElementById('w-hr').value = '';
+      document.getElementById('w-rpe').value = '';
+      document.getElementById('w-notes').value = '';
+      document.getElementById('w-anomaly').checked = false;
+      updateAutoJPM();
+    }
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetWorkoutForm);
+
+    window.editWorkout = function (id) {
+      const w = workouts.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('w-edit-id').value = w.id;
+      document.getElementById('w-date').value = w.date;
+      document.getElementById('w-jumps').value = w.jumps;
+      document.getElementById('w-mins').value = w.mins;
+      document.getElementById('w-kcal').value = w.kcal;
+      document.getElementById('w-trips').value = w.trips ?? '';
+      document.getElementById('w-rest').value = w.rest || '';
+      document.getElementById('w-hr').value = w.hr ?? '';
+      document.getElementById('w-rpe').value = w.rpe ?? '';
+      document.getElementById('w-notes').value = w.notes || '';
+      document.getElementById('w-anomaly').checked = !!w.anomaly;
+      updateAutoJPM();
+      document.getElementById('workout-form-title').textContent = `Edit Session (${w.date})`;
+      document.getElementById('w-submit-btn').textContent = 'Update Workout';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      switchTab('log');
+    };
+
+    window.deleteWorkout = function (id) {
+      showConfirm('Delete Workout?', 'This will remove the session from your history.', () => {
+        workouts = workouts.filter(w => w.id !== id);
+        refreshAll(true);
+        showToast('Workout deleted.', 'info');
+      });
+    };
+
+    document.getElementById('meal-form').addEventListener('submit', e => {
+      e.preventDefault();
+      dietLogs.push({
+        id: `m-${Date.now()}`,
+        date: document.getElementById('m-date').value,
+        meal: document.getElementById('m-name').value.trim(),
+        kcal: Number(document.getElementById('m-kcal').value) || 0,
+        protein: Number(document.getElementById('m-protein').value) || 0,
+        carbs: Number(document.getElementById('m-carbs').value) || 0,
+        fat: Number(document.getElementById('m-fat').value) || 0,
+        water: Number(document.getElementById('m-water').value) || 0
+      });
+      document.getElementById('m-name').value = '';
+      document.getElementById('m-kcal').value = '';
+      document.getElementById('m-protein').value = '';
+      document.getElementById('m-carbs').value = '';
+      document.getElementById('m-fat').value = '';
+      document.getElementById('m-water').value = '';
+      refreshAll(true);
+      showToast('Meal added to daily balance!');
+    });
+
+    window.deleteMeal = function (id) {
+      dietLogs = dietLogs.filter(m => m.id !== id);
+      refreshAll(true);
+      showToast('Meal removed.', 'info');
+    };
+
+    document.getElementById('btn-save-profile').addEventListener('click', () => {
+      profile = {
+        tdee: Number(document.getElementById('prof-tdee').value) || 2100,
+        targetDeficit: Number(document.getElementById('prof-target').value) || -500,
+        currentWeight: Number(document.getElementById('prof-weight').value) || 75,
+        goalWeight: Number(document.getElementById('prof-goal').value) || 70
+      };
+      refreshAll(true);
+      showToast('Metabolic profile updated!');
+    });
+
+    // =========================================================================
+    // TABS, FILTERS, EXPORT, RESET
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tabName) {
+          b.classList.add('tab-active');
+          b.classList.remove('text-slate-400');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('text-slate-400');
+        }
+      });
+      if (tabName === 'overview') renderCharts();
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    document.getElementById('toggle-exclude-anomaly').addEventListener('change', e => {
+      excludeAnomaly = e.target.checked;
+      refreshAll(false);
+    });
+    document.getElementById('history-search').addEventListener('input', renderHistoryTable);
+    document.getElementById('history-month-filter').addEventListener('change', renderHistoryTable);
+    document.getElementById('history-sort').addEventListener('change', renderHistoryTable);
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const headers = ['#', 'Date', 'Jumps', 'Min', 'JPM', 'Kcal', 'Anomaly', 'Trips', 'Rest', 'HR', 'RPE', 'Notes'];
+      const rows = getSortedWorkouts().map((w, i) => [
+        i + 1, w.date, w.jumps, w.mins, w.jpm, w.kcal, w.anomaly ? 'TRUE' : 'FALSE',
+        w.trips ?? '', `"${(w.rest || '').replace(/"/g, '""')}"`, w.hr ?? '', w.rpe ?? '',
+        `"${(w.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rope-jump-history-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!');
+    });
+
+    document.getElementById('btn-backup-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ workouts, dietLogs, profile }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rope-jump-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    });
+
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      showConfirm('Reset to Default 57?', 'This will restore all 57 baseline workouts and sample meals in local storage.', () => {
+        workouts = structuredClone(DEFAULT_WORKOUTS);
+        dietLogs = structuredClone(DEFAULT_MEALS);
+        profile = { tdee: 2100, targetDeficit: -500, currentWeight: 75.0, goalWeight: 70.0 };
+        document.getElementById('prof-tdee').value = profile.tdee;
+        document.getElementById('prof-target').value = profile.targetDeficit;
+        document.getElementById('prof-weight').value = profile.currentWeight;
+        document.getElementById('prof-goal').value = profile.goalWeight;
+        refreshAll(false);
+        showToast('Restored default 57 sessions!', 'info');
+      });
+    });
+
+    // =========================================================================
+    // CLOUD SYNC MODAL EVENTS
+    // =========================================================================
     const syncModal = document.getElementById('cloud-sync-modal');
     document.getElementById('btn-open-cloud-sync').addEventListener('click', () => {
       document.getElementById('cloud-url-input').value = cloudUrl;
